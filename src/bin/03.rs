@@ -105,7 +105,20 @@ mod tests {
 
     #[test]
     fn test_part_two() {
-        let result = part_two(&read_file("examples", DAY));
-        assert_eq!(result, None);
+        let input = read_file("examples", DAY);
+        assert_eq!(part_two(&input), Some(1), "03.txt");
+
+        for (example, expected) in [
+            (11, 1),
+            (12, 1),
+            (13, 1),
+            (14, 6),
+            (15, 6),
+            (4, 5),
+            (16, 196),
+        ] {
+            let input = read_file_part("examples", DAY, example);
+            assert_eq!(part_two(&input), Some(expected), "03-{example}.txt");
+        }
     }
 }
