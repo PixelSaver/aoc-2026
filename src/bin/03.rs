@@ -73,18 +73,15 @@ pub fn part_two(input: &str) -> Option<u64> {
 
             // left side
             let (x3, y3) = (x1 + rx, y1 + ry);
-            if check_pos(&grid, x3, y3) {
-                continue;
-            }
             let (x4, y4) = (x2 + rx, y2 + ry);
-            if check_pos(&grid, x4, y4) {
-                continue;
+            if check_pos(&grid, x3, y3) && check_pos(&grid, x4, y4) {
+                total += 1;
             }
-            total += 1;
         }
     }
 
-    Some(total / 4)
+    // each square counted 2 times, since each edge checks front and back.
+    Some(total / 2)
 }
 
 #[cfg(test)]
