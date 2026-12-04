@@ -9,15 +9,17 @@ fn parse_input(input: &str) -> Vec<&[u8]> {
 }
 
 fn find_shortest_pattern(barcode: &[u8]) -> u64 {
+    let known_colors: Vec<_> = barcode
+        .iter()
+        .copied()
+        .enumerate()
+        .filter(|&(_, color)| color != b'?')
+        .collect();
     let mut candidate_length = 1;
     'candidate: while candidate_length < barcode.len() {
         let mut repeating_chars: Vec<Option<u8>> = vec![None; candidate_length];
-        for i in 0..barcode.len() {
+        for &(i, color) in &known_colors {
             let mod_i = i % candidate_length;
-            let color = barcode[i];
-            if color == b'?' {
-                continue;
-            }
             if let Some(c) = repeating_chars[mod_i]
                 && c != color
             {
@@ -25,7 +27,7 @@ fn find_shortest_pattern(barcode: &[u8]) -> u64 {
                 candidate_length += 1;
                 continue 'candidate;
             }
-            repeating_chars[mod_i] = if color == b'?' { None } else { Some(color) };
+            repeating_chars[mod_i] = Some(color);
         }
         // if we get through candidate_length without conflict, add the length
         // to total and move on; Success!
