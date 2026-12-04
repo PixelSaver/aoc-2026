@@ -1,11 +1,63 @@
 advent_of_code::solution!(4);
 
+fn parse_input(input: &str) -> Vec<&[u8]> {
+    let mut out: Vec<&[u8]> = Vec::new();
+    for line in input.trim_ascii().lines() {
+        out.push(line.trim_ascii().as_bytes())
+    }
+    out
+}
+
+fn find_shortest_pattern(barcode: &[u8]) -> u64 {
+    let mut candidate_length = 1;
+    'candidate: while candidate_length < barcode.len() {
+        let mut repeating_chars: Vec<Option<u8>> = vec![None; candidate_length];
+        for i in 0..barcode.len() {
+            let mod_i = i % candidate_length;
+            let color = barcode[i];
+            if color == b'?' {
+                continue;
+            }
+            if let Some(c) = repeating_chars[mod_i]
+                && c != color
+            {
+                // if the repeating chars holds a conflict, try the next one
+                candidate_length += 1;
+                continue 'candidate;
+            }
+            repeating_chars[mod_i] = if color == b'?' { None } else { Some(color) };
+        }
+        // if we get through candidate_length without conflict, add the length
+        // to total and move on; Success!
+        break;
+    }
+    candidate_length as u64
+    // this is if the candidate_length == barcode.len(), we know
+    // for sure it will work since each char is arbitrary.
+}
+
 pub fn part_one(input: &str) -> Option<u64> {
-    None
+    let mut total: u64 = 0;
+    let barcodes = parse_input(input);
+    for barcode in barcodes {
+        total += find_shortest_pattern(barcode);
+        // this is if the candidate_length == barcode.len(), we know
+        // for sure it will work since each char is arbitrary.
+    }
+    Some(total)
+}
+
+fn parse_input_two(input: &str) -> Vec<u8> {
+    let mut out: Vec<u8> = vec![];
+    for line in input.trim_ascii().lines() {
+        out.extend_from_slice(line.trim_ascii().as_bytes())
+    }
+    out
 }
 
 pub fn part_two(input: &str) -> Option<u64> {
-    None
+    let barcode = parse_input_two(input);
+    Some(find_shortest_pattern(&barcode))
 }
 
 #[cfg(test)]
